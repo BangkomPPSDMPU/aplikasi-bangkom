@@ -4,4 +4,4 @@
  * Isi kedua nilai di bawah sesuai panduan di SETUP.md.
  */
 export const API_URL = 'ISI_URL_WEB_APP_APPS_SCRIPT_DI_SINI';
-export const GOOGLE_CLIENT_ID = 'ISI_GOOGLE_OAUTH_CLIENT_ID_DI_SINI';
+export const GOOGLE_CLIENT_ID = '192048060881-n2frqciq9fvaavng1et38nliq7boo172.apps.googleusercontent.com';
