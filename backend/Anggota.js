@@ -26,9 +26,23 @@ function handleAnggotaList(payload, ctx) {
     return String(a.created_at).localeCompare(String(b.created_at));
   });
 
-  return {
-    items: users.map(toPublicUser)
-  };
+  var items = users.map(toPublicUser);
+
+  // Waktu login terakhir hanya dikirim ke admin, diambil dari log aktivitas.
+  if (ctx.user.role === 'admin') {
+    // shortcut: membaca seluruh LogAktivitas, pindahkan ke kolom Users kalau log sudah ribuan baris
+    var terakhir = {};
+    dbList('LogAktivitas').forEach(function (log) {
+      if (log.aksi === 'login' && !(terakhir[log.entitas_id] > log.created_at)) {
+        terakhir[log.entitas_id] = log.created_at;
+      }
+    });
+    items.forEach(function (item) {
+      item.terakhir_login = terakhir[item.id] || '';
+    });
+  }
+
+  return { items: items };
 }
 
 /**

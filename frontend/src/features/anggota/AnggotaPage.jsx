@@ -15,10 +15,11 @@ import {
   ConfirmDialog,
   EmptyState,
   ErrorBanner,
+  Modal,
   SkeletonTable,
   StatusNotice
 } from '../../components/Feedback.jsx';
-import { formatTanggalIndonesia, isValidEmail } from '../../lib/format.js';
+import { formatTanggalJam, isValidEmail } from '../../lib/format.js';
 
 function AnggotaFormModal({ open, initialData, loading, serverError, onSubmit, onClose }) {
   const isEdit = Boolean(initialData);
@@ -38,19 +39,6 @@ function AnggotaFormModal({ open, initialData, loading, serverError, onSubmit, o
     setFormError('');
     window.setTimeout(() => namaInputRef.current?.focus(), 0);
   }, [open, initialData]); // isian hanya di-reset saat form dibuka
-
-  useEffect(() => {
-    if (!open) {
-      return;
-    }
-    function handleKeyDown(e) {
-      if (e.key === 'Escape' && !loading) {
-        onClose();
-      }
-    }
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [open, loading, onClose]);
 
   if (!open) {
     return null;
@@ -80,8 +68,7 @@ function AnggotaFormModal({ open, initialData, loading, serverError, onSubmit, o
   }
 
   return (
-    <div className="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="anggota-modal-title">
-      <div className="modal-box">
+    <Modal labelledBy="anggota-modal-title" busy={loading} onClose={onClose}>
         <div className="modal-header">
           <h2 id="anggota-modal-title" className="modal-title">
             {isEdit ? 'Ubah Data Anggota' : 'Tambah Anggota Baru'}
@@ -170,8 +157,7 @@ function AnggotaFormModal({ open, initialData, loading, serverError, onSubmit, o
             </button>
           </div>
         </form>
-      </div>
-    </div>
+    </Modal>
   );
 }
 
@@ -377,7 +363,7 @@ export default function AnggotaPage() {
                 <th>Email</th>
                 <th>Peran</th>
                 <th>Status</th>
-                <th>Terdaftar</th>
+                <th>Terakhir login</th>
                 <th style={{ textAlign: 'right' }}>Aksi</th>
               </tr>
             </thead>
@@ -387,21 +373,23 @@ export default function AnggotaPage() {
                 return (
                   <tr key={item.id}>
                     <td>
-                      <strong>{item.nama}</strong>
+                      <span className="cell-name">{item.nama}</span>
                       {isSelf && <span className="form-hint"> (Anda)</span>}
                     </td>
-                    <td>{item.email}</td>
-                    <td>
-                      <span className={item.role === 'admin' ? 'badge badge-admin' : 'badge badge-anggota'}>
-                        {item.role === 'admin' ? 'Admin' : 'Anggota'}
-                      </span>
-                    </td>
+                    <td className="cell-email">{item.email}</td>
+                    <td>{item.role === 'admin' ? 'Admin' : 'Anggota'}</td>
                     <td>
                       <span className={item.aktif ? 'badge badge-aktif' : 'badge badge-nonaktif'}>
                         {item.aktif ? 'Aktif' : 'Nonaktif'}
                       </span>
                     </td>
-                    <td>{formatTanggalIndonesia(item.created_at)}</td>
+                    <td className="cell-nowrap">
+                      {item.terakhir_login ? (
+                        formatTanggalJam(item.terakhir_login)
+                      ) : (
+                        <span className="form-hint">Belum pernah</span>
+                      )}
+                    </td>
                     <td>
                       <div className="table-actions">
                         <button
@@ -442,7 +430,7 @@ export default function AnggotaPage() {
                         </button>
                         <button
                           type="button"
-                          className="btn btn-ghost btn-sm"
+                          className="btn btn-ghost btn-sm btn-hapus"
                           disabled={isSelf}
                           onClick={() =>
                             setConfirmState({ open: true, type: 'delete', target: item })

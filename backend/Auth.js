@@ -221,7 +221,10 @@ function handleLogin(payload) {
   }
 
   var sessionToken = createSessionToken(user.email);
-  dbWriteLog(user.id, 'login', 'Users', user.id, 'Masuk ke aplikasi');
+  // Dikunci supaya dua login bersamaan tidak menimpa baris log yang sama.
+  withScriptLock(function () {
+    dbWriteLog(user.id, 'login', 'Users', user.id, 'Masuk ke aplikasi');
+  });
 
   return {
     session: sessionToken,

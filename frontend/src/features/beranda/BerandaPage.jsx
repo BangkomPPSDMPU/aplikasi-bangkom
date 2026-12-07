@@ -30,18 +30,23 @@ export default function BerandaPage() {
 
   const totalAktif = anggota.filter((a) => a.aktif).length;
   const totalAdmin = anggota.filter((a) => a.aktif && a.role === 'admin').length;
+  const hariIni = new Intl.DateTimeFormat('id-ID', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'Asia/Jakarta'
+  }).format(new Date());
 
   return (
     <>
       <div className="page-header">
         <div>
           <h1 className="page-title">Selamat datang, {user?.nama}</h1>
-          <p className="page-subtitle">
-            Fondasi aplikasi sudah aktif. Anda dapat memverifikasi koneksi dan mengelola anggota tim.
-          </p>
+          <p className="page-subtitle">{hariIni}</p>
         </div>
         {user?.role === 'admin' && (
-          <Link to="/anggota" className="btn btn-primary">
+          <Link to="/anggota" className="btn btn-secondary">
             <Users size={16} aria-hidden="true" />
             Kelola Anggota
           </Link>
@@ -50,29 +55,17 @@ export default function BerandaPage() {
 
       <ErrorBanner message={error} onRetry={loadSummary} />
 
-      <div className="metrics-row">
-        <div className="metric-box">
-          <p className="metric-label">Anggota Aktif</p>
-          <p className="metric-value">{loading ? '...' : totalAktif}</p>
-          <p className="metric-hint">Dari total {anggota.length} akun terdaftar</p>
-        </div>
-        <div className="metric-box">
-          <p className="metric-label">Admin Aktif</p>
-          <p className="metric-value">{loading ? '...' : totalAdmin}</p>
-          <p className="metric-hint">Memiliki akses menu Kelola Anggota</p>
-        </div>
-        <div className="metric-box">
-          <p className="metric-label">Status Koneksi</p>
-          <p className="metric-value">{error ? 'Gangguan' : 'Terhubung'}</p>
-          <p className="metric-hint">Sesi login berlaku 7 hari</p>
-        </div>
-      </div>
-
+      {!error && (
       <section className="panel" aria-labelledby="daftar-tim-title">
         <div className="panel-header">
           <h2 id="daftar-tim-title" className="panel-title">
             Anggota Terdaftar
           </h2>
+          {!loading && (
+            <span className="form-hint">
+              {totalAktif} aktif dari {anggota.length} akun, {totalAdmin} admin
+            </span>
+          )}
         </div>
         {loading ? (
           <SkeletonTable rows={4} cols={3} />
@@ -89,13 +82,9 @@ export default function BerandaPage() {
             <tbody>
               {anggota.map((item) => (
                 <tr key={item.id}>
-                  <td>{item.nama}</td>
-                  <td>{item.email}</td>
-                  <td>
-                    <span className={item.role === 'admin' ? 'badge badge-admin' : 'badge badge-anggota'}>
-                      {item.role === 'admin' ? 'Admin' : 'Anggota'}
-                    </span>
-                  </td>
+                  <td className="cell-name">{item.nama}</td>
+                  <td className="cell-email">{item.email}</td>
+                  <td>{item.role === 'admin' ? 'Admin' : 'Anggota'}</td>
                   <td>
                     <span className={item.aktif ? 'badge badge-aktif' : 'badge badge-nonaktif'}>
                       {item.aktif ? 'Aktif' : 'Nonaktif'}
@@ -107,6 +96,7 @@ export default function BerandaPage() {
           </table>
         )}
       </section>
+      )}
     </>
   );
 }

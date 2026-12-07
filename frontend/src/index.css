@@ -46,6 +46,7 @@
   --radius-sm: 4px;
   --radius-md: 6px;
   --sidebar-width: 240px;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 *,
@@ -77,6 +78,24 @@ select {
   font: inherit;
 }
 
+/* Bagian bawaan browser ikut warna aplikasi */
+::selection {
+  background: #c9d8ee;
+  color: var(--navy-900);
+}
+
+input,
+select {
+  accent-color: var(--navy-800);
+  caret-color: var(--navy-800);
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
 :focus-visible {
   outline: 2px solid var(--navy-700);
   outline-offset: 2px;
@@ -95,7 +114,9 @@ select {
   color: #e6edf7;
   display: flex;
   flex-direction: column;
-  border-right: 1px solid #0b1a30;
+  position: sticky;
+  top: 0;
+  height: 100vh;
 }
 
 .sidebar-brand {
@@ -123,15 +144,14 @@ select {
   display: flex;
   flex-direction: column;
   gap: var(--sp-1);
+  overflow-y: auto;
 }
 
 .sidebar-section-label {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
   color: #8ba3c4;
-  padding: var(--sp-3) var(--sp-3) var(--sp-1);
+  padding: var(--sp-6) var(--sp-3) var(--sp-1);
 }
 
 .nav-item {
@@ -145,11 +165,6 @@ select {
   transition: background-color 120ms ease, color 120ms ease;
 }
 
-.nav-item:hover {
-  background: rgba(255, 255, 255, 0.08);
-  color: #ffffff;
-}
-
 .nav-item.active {
   background: var(--navy-700);
   color: #ffffff;
@@ -157,25 +172,31 @@ select {
 
 .nav-item.disabled {
   color: #7c93b2;
-  cursor: not-allowed;
+  cursor: default;
 }
 
-.nav-item.disabled:hover {
-  background: transparent;
-  color: #7c93b2;
-}
-
-.nav-badge-soon {
-  margin-left: auto;
-  font-size: 11px;
-  color: #8ba3c4;
-}
-
-.sidebar-footer {
+/* Akun yang sedang masuk, di dasar sidebar */
+.sidebar-user {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
   padding: var(--sp-3) var(--sp-4);
   border-top: 1px solid rgba(255, 255, 255, 0.12);
-  font-size: 12px;
+}
+
+.sidebar-logout {
+  margin-left: auto;
+  display: inline-flex;
+  padding: var(--sp-2);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
   color: #a9bdd8;
+  cursor: pointer;
+}
+
+.sidebar :focus-visible {
+  outline-color: #a9c6f0;
 }
 
 .main-area {
@@ -183,30 +204,6 @@ select {
   min-width: 0;
   display: flex;
   flex-direction: column;
-}
-
-.topbar {
-  height: 56px;
-  background: var(--bg-surface);
-  border-bottom: 1px solid var(--border);
-  padding: 0 var(--sp-6);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--sp-4);
-}
-
-.topbar-title {
-  font-size: 15px;
-  font-weight: 600;
-  color: var(--text-primary);
-  margin: 0;
-}
-
-.topbar-user {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-3);
 }
 
 .user-avatar {
@@ -227,24 +224,29 @@ select {
 .user-meta {
   display: flex;
   flex-direction: column;
+  min-width: 0;
   line-height: 1.25;
 }
 
 .user-name {
   font-size: 13px;
   font-weight: 600;
-  color: var(--text-primary);
+  color: #ffffff;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .user-role {
   font-size: 12px;
-  color: var(--text-secondary);
+  color: #a9bdd8;
 }
 
 .content-container {
   width: 100%;
   max-width: 1160px;
-  padding: var(--sp-6);
+  margin-inline: auto;
+  padding: var(--sp-8);
   display: flex;
   flex-direction: column;
   gap: var(--sp-6);
@@ -253,13 +255,14 @@ select {
 /* Header halaman */
 .page-header {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: var(--sp-4);
 }
 
 .page-title {
-  font-size: 20px;
+  font-size: 22px;
+  letter-spacing: -0.01em;
   font-weight: 700;
   margin: 0;
   color: var(--text-primary);
@@ -276,6 +279,7 @@ select {
   background: var(--bg-surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
+  overflow-x: auto; /* tabel lebar digulir, tidak terpotong */
 }
 
 .panel-header {
@@ -297,39 +301,6 @@ select {
   padding: var(--sp-4);
 }
 
-/* Ringkasan angka (grid datar) */
-.metrics-row {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--sp-4);
-}
-
-.metric-box {
-  background: var(--bg-surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  padding: var(--sp-4);
-}
-
-.metric-label {
-  font-size: 12px;
-  color: var(--text-secondary);
-  margin: 0 0 var(--sp-1);
-}
-
-.metric-value {
-  font-size: 24px;
-  font-weight: 700;
-  color: var(--text-primary);
-  margin: 0;
-}
-
-.metric-hint {
-  font-size: 12px;
-  color: var(--text-muted);
-  margin: var(--sp-1) 0 0;
-}
-
 /* Tombol */
 .btn {
   display: inline-flex;
@@ -342,7 +313,14 @@ select {
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
-  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease,
+    transform 140ms var(--ease-out);
+}
+
+.btn:active:not(:disabled) {
+  transform: scale(0.97);
 }
 
 .btn:disabled {
@@ -355,27 +333,15 @@ select {
   color: #ffffff;
 }
 
-.btn-primary:hover:not(:disabled) {
-  background: var(--navy-700);
-}
-
 .btn-secondary {
   background: var(--bg-surface);
   color: var(--text-primary);
   border-color: var(--border-strong);
 }
 
-.btn-secondary:hover:not(:disabled) {
-  background: var(--bg-subtle);
-}
-
 .btn-danger {
   background: var(--danger);
   color: #ffffff;
-}
-
-.btn-danger:hover:not(:disabled) {
-  background: #991b1b;
 }
 
 .btn-ghost {
@@ -384,9 +350,38 @@ select {
   padding: var(--sp-1) var(--sp-2);
 }
 
-.btn-ghost:hover:not(:disabled) {
-  background: var(--bg-subtle);
-  color: var(--text-primary);
+@media (hover: hover) and (pointer: fine) {
+  .nav-item:not(.disabled):not(.active):hover,
+  .sidebar-logout:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: #ffffff;
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    background: var(--navy-700);
+  }
+
+  .btn-secondary:hover:not(:disabled) {
+    background: var(--bg-subtle);
+  }
+
+  .btn-danger:hover:not(:disabled) {
+    background: #991b1b;
+  }
+
+  .btn-ghost:hover:not(:disabled) {
+    background: var(--bg-subtle);
+    color: var(--text-primary);
+  }
+
+  .btn-ghost.btn-hapus:hover:not(:disabled) {
+    background: var(--danger-bg);
+    color: var(--danger);
+  }
+
+  .data-table tbody tr:hover {
+    background: #f8fafd;
+  }
 }
 
 .btn-sm {
@@ -430,6 +425,7 @@ select {
 .data-table {
   width: 100%;
   border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
 }
 
 .data-table th {
@@ -452,8 +448,18 @@ select {
   border-bottom: none;
 }
 
-.data-table tbody tr:hover {
-  background: #fafbfd;
+.cell-name {
+  font-weight: 600;
+}
+
+/* Email panjang boleh patah, tanggal dan tombol aksi tidak */
+.cell-email {
+  overflow-wrap: anywhere;
+  color: var(--text-secondary);
+}
+
+.cell-nowrap {
+  white-space: nowrap;
 }
 
 .table-actions {
@@ -484,34 +490,36 @@ select {
   color: var(--text-secondary);
 }
 
-.badge-admin {
-  background: var(--navy-100);
-  color: var(--navy-800);
-}
-
-.badge-anggota {
-  background: var(--bg-subtle);
-  color: var(--text-primary);
-}
-
 /* Form & Modal */
-.modal-backdrop {
-  position: fixed;
-  inset: 0;
-  background: rgba(16, 37, 66, 0.45);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: var(--sp-4);
-  z-index: 50;
+/* <dialog> bawaan browser: fokus terkunci di dalam, Esc menutup */
+.modal-box {
+  width: calc(100% - 32px);
+  max-width: 460px;
+  padding: 0;
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  border: 0;
+  border-radius: 8px;
+  box-shadow: 0 16px 40px -12px rgba(16, 37, 66, 0.35);
+  opacity: 1;
+  transform: scale(1);
+  transition: opacity 180ms var(--ease-out), transform 180ms var(--ease-out);
 }
 
-.modal-box {
-  width: 100%;
-  max-width: 460px;
-  background: var(--bg-surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
+.modal-box::backdrop {
+  background: rgba(16, 37, 66, 0.45);
+  transition: opacity 180ms var(--ease-out);
+}
+
+@starting-style {
+  .modal-box[open] {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+
+  .modal-box[open]::backdrop {
+    opacity: 0;
+  }
 }
 
 .modal-header {
@@ -563,6 +571,12 @@ select {
   border-radius: var(--radius-sm);
   background: var(--bg-surface);
   color: var(--text-primary);
+}
+
+.form-input:disabled,
+.form-select:disabled {
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
 }
 
 .form-hint {
@@ -628,6 +642,24 @@ select {
   height: 14px;
   border-radius: var(--radius-sm);
   background: #e5ebf3;
+  animation: denyut 1.4s ease-in-out infinite;
+}
+
+@keyframes denyut {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-line {
+    animation: none;
+  }
+
+  .btn,
+  .modal-box {
+    transition-property: opacity, background-color, color;
+  }
 }
 
 /* Halaman Login */
@@ -652,11 +684,6 @@ select {
   gap: var(--sp-6);
 }
 
-.login-header {
-  border-left: 4px solid var(--navy-800);
-  padding-left: var(--sp-3);
-}
-
 .login-title {
   font-size: 20px;
   font-weight: 700;
@@ -674,8 +701,6 @@ select {
   font-size: 12px;
   color: var(--text-muted);
   margin: 0;
-  border-top: 1px solid var(--border);
-  padding-top: var(--sp-4);
 }
 
 .google-btn-wrap {

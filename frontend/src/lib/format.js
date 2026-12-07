@@ -2,7 +2,7 @@
  * Utilitas format tanggal Indonesia (WIB) dan validasi ringan.
  */
 
-export function formatTanggalIndonesia(isoString) {
+export function formatTanggalJam(isoString) {
   if (!isoString) {
     return '-';
   }
@@ -14,6 +14,8 @@ export function formatTanggalIndonesia(isoString) {
     day: 'numeric',
     month: 'short',
     year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
     timeZone: 'Asia/Jakarta'
   }).format(date);
 }

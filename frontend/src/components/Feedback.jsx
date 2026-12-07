@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useLayoutEffect, useRef } from 'react';
 import { AlertCircle, CheckCircle2, RefreshCw, X } from 'lucide-react';
 
 export function ErrorBanner({ message, onRetry }) {
@@ -80,6 +80,44 @@ export function SkeletonTable({ rows = 5, cols = 4 }) {
   );
 }
 
+// Dialog bawaan browser. Selama `busy`, Esc tidak menutup supaya pesan error tidak hilang.
+export function Modal({ labelledBy, busy = false, onClose, children }) {
+  const ref = useRef(null);
+
+  useLayoutEffect(() => {
+    const dialog = ref.current;
+    dialog.showModal();
+    return () => dialog.close(); // mengembalikan fokus ke tombol pembuka
+  }, []);
+
+  return (
+    <dialog
+      ref={ref}
+      className="modal-box"
+      aria-labelledby={labelledBy}
+      onCancel={(e) => {
+        e.preventDefault();
+        if (!busy) {
+          onClose();
+        }
+      }}
+      onClose={() => {
+        // Browser bisa menutup paksa (Esc ditekan dua kali): samakan lagi dengan state React.
+        if (ref.current?.open) {
+          return;
+        }
+        if (busy) {
+          ref.current?.showModal();
+        } else {
+          onClose();
+        }
+      }}
+    >
+      {children}
+    </dialog>
+  );
+}
+
 export function ConfirmDialog({
   open,
   title,
@@ -92,28 +130,19 @@ export function ConfirmDialog({
 }) {
   const cancelRef = useRef(null);
 
+  // Fokus awal di "Batal", bukan di tombol yang menghapus.
   useEffect(() => {
-    if (!open) {
-      return;
+    if (open) {
+      cancelRef.current?.focus();
     }
-    cancelRef.current?.focus();
-
-    function handleKeyDown(e) {
-      if (e.key === 'Escape' && !loading) {
-        onCancel();
-      }
-    }
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [open, loading, onCancel]);
+  }, [open]);
 
   if (!open) {
     return null;
   }
 
   return (
-    <div className="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
-      <div className="modal-box">
+    <Modal labelledBy="confirm-title" busy={loading} onClose={onCancel}>
         <div className="modal-header">
           <h2 id="confirm-title" className="modal-title">
             {title}
@@ -150,7 +179,6 @@ export function ConfirmDialog({
             {loading ? 'Memproses...' : confirmLabel}
           </button>
         </div>
-      </div>
-    </div>
+    </Modal>
   );
 }

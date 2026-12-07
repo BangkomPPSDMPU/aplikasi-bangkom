@@ -79,3 +79,15 @@ Karena kode disusun tanpa akses eksekusi terminal maupun akun Google pemilik:
 - `SETUP.md`: perintah Git dan `clasp` diperbaiki.
 - Tes tambahan: `tests/review.test.js`.
 - File yang berubah: `backend/{Db,Drive,Setup,Anggota,Auth}.js`, `frontend/package.json`, `frontend/src/{App.jsx,api/client.js,auth/AuthContext.jsx,features/anggota/AnggotaPage.jsx}`, `SETUP.md`.
+
+## 6. Poles tampilan Fase 0 (Claude, 2026-12-07)
+
+Wajib dipertahankan saat menambah fitur:
+- Tidak ada topbar. Info akun dan tombol keluar ada di dasar sidebar (`AppLayout.jsx`). Judul halaman hanya di `.page-header`.
+- Semua popup memakai komponen `Modal` di `components/Feedback.jsx` (`<dialog>` bawaan browser). Jangan membuat backdrop atau listener Esc sendiri.
+- Menu yang belum jadi ada di grup "Segera hadir", tanpa label fase.
+- Badge hanya untuk status. Peran ditulis sebagai teks biasa.
+- Kelas tabel: `.cell-name`, `.cell-email`, `.cell-nowrap`; tombol hapus `.btn-hapus`.
+- Hover hanya di dalam `@media (hover: hover) and (pointer: fine)`; tombol punya efek tekan; gerak dimatikan bila `prefers-reduced-motion`.
+- Beranda: kotak angka dan "Status Koneksi" dihapus, diganti satu baris ringkasan di judul tabel (dashboard lengkap menyusul di Fase 3).
+- Kolom "Terdaftar" di Kelola Anggota diganti "Terakhir login" (permintaan user). `anggota.list` mengirim `terakhir_login` hanya ke admin, diambil dari `LogAktivitas`. Pencatatan log login sekarang memakai `withScriptLock`.

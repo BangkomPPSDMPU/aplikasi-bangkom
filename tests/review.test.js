@@ -63,3 +63,17 @@ test('setup menolak folder utama yang sudah dibagikan', () => {
   assert.throws(() => box.assertFolderPrivate(folder(['lain@uji.test'], 'PRIVATE')), /sudah dibagikan/);
   assert.throws(() => box.assertFolderPrivate(folder([], 'ANYONE_WITH_LINK')), /sudah dibagikan/);
 });
+
+test('waktu login terakhir hanya dikirim ke admin, memakai log login terbaru', () => {
+  const box = anggota([]);
+  const log = (aksi, id, waktu) => ({ aksi, entitas_id: id, created_at: waktu });
+  box.dbList = (sheet) => (sheet === 'Users'
+    ? [{ id: 'a', created_at: '1' }, { id: 'b', created_at: '2' }]
+    : [log('login', 'a', '2026-12-07T10:00:00+07:00'), log('login', 'a', '2026-12-07T09:00:00+07:00'),
+       log('update', 'a', '2026-12-08T00:00:00+07:00')]);
+  box.toPublicUser = (u) => ({ id: u.id });
+  const admin = box.handleAnggotaList({}, { user: { role: 'admin' } }).items;
+  assert.deepEqual([...admin.map((u) => u.terakhir_login)], ['2026-12-07T10:00:00+07:00', '']);
+  const biasa = box.handleAnggotaList({}, { user: { role: 'anggota' } }).items;
+  assert.equal('terakhir_login' in biasa[0], false);
+});
