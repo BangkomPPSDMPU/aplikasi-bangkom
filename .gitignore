@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.claude/
+.playwright/
+.playwright-cli/
+.clasp.json
+docs/PROMPT-GEMINI.md
+dari-gemini/
+.env
+.env.local
+.DS_Store
