@@ -14,6 +14,7 @@ var BASE_COLUMNS = [
   'deleted'
 ];
 
+// Kolom baru Fase 1 ditambahkan di AKHIR skema agar data Fase 0 tidak bergeser.
 var DB_SCHEMAS = {
   Users: BASE_COLUMNS.concat([
     'nama', 'email', 'role', 'aktif', 'foto_url', 'pref_email'
@@ -21,14 +22,16 @@ var DB_SCHEMAS = {
   Surat: BASE_COLUMNS.concat([
     'jenis', 'no_agenda', 'tahun', 'nomor_surat', 'tanggal_surat',
     'tanggal_terima_kirim', 'asal_tujuan', 'perihal', 'ringkasan',
-    'sifat', 'balasan_dari_id'
+    'sifat', 'balasan_dari_id',
+    'deadline', 'terlaksana_manual', 'terlaksana_at', 'terlaksana_by'
   ]),
   SuratFile: BASE_COLUMNS.concat([
     'surat_id', 'drive_file_id', 'nama', 'mime', 'ukuran'
   ]),
   Disposisi: BASE_COLUMNS.concat([
     'surat_id', 'penerima_id', 'instruksi', 'catatan', 'deadline',
-    'status', 'selesai_at'
+    'status', 'selesai_at',
+    'status_by', 'status_at'
   ]),
   TindakLanjut: BASE_COLUMNS.concat([
     'disposisi_id', 'surat_id', 'isi', 'file_ids', 'surat_balasan_id'
@@ -104,6 +107,36 @@ function nowWibIso() {
 }
 
 /**
+ * Tanggal hari ini dalam format YYYY-MM-DD (zona waktu Asia/Jakarta).
+ */
+function todayWibYmd() {
+  if (typeof Utilities !== 'undefined' && Utilities.formatDate) {
+    return Utilities.formatDate(new Date(), 'Asia/Jakarta', 'yyyy-MM-dd');
+  }
+  var d = new Date(Date.now() + 7 * 60 * 60 * 1000);
+  return d.toISOString().slice(0, 10);
+}
+
+/**
+ * Validasi string tanggal YYYY-MM-DD sekaligus memastikan tanggal kalender valid.
+ */
+function isValidYmd(str) {
+  if (typeof str !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(str)) {
+    return false;
+  }
+  var parts = str.split('-');
+  var y = Number(parts[0]);
+  var m = Number(parts[1]);
+  var d = Number(parts[2]);
+  var dt = new Date(Date.UTC(y, m - 1, d));
+  return (
+    dt.getUTCFullYear() === y &&
+    dt.getUTCMonth() === m - 1 &&
+    dt.getUTCDate() === d
+  );
+}
+
+/**
  * Mencegah formula injection di Google Sheets.
  * Nilai string yang diawali =, +, -, @, tab, atau CR diberi awalan kutip tunggal.
  */
@@ -157,6 +190,17 @@ function getSheetOrThrow(sheetName) {
   return sheet;
 }
 
+/**
+ * Memastikan sheet memiliki kapasitas kolom minimal sesuai skema.
+ * Mencegah error range jika skema bertambah sebelum setup() sempat dijalankan.
+ */
+function ensureSheetColumnCapacity(sheet, requiredCols) {
+  var maxCols = sheet.getMaxColumns();
+  if (maxCols < requiredCols) {
+    sheet.insertColumnsAfter(maxCols, requiredCols - maxCols);
+  }
+}
+
 function getCacheKey(sheetName) {
   return 'bangkom_sheet_' + sheetName;
 }
@@ -170,6 +214,19 @@ function invalidateSheetCache(sheetName) {
   } catch (e) {
     // Abaikan kegagalan cache agar operasi tulis tetap berhasil.
   }
+}
+
+/**
+ * Membaca nilai pengaturan berdasarkan kunci dengan nilai bawaan.
+ */
+function getSettingValue(kunci, defaultValue) {
+  var rows = dbList('Pengaturan');
+  for (var i = 0; i < rows.length; i++) {
+    if (rows[i].kunci === kunci && rows[i].nilai !== '') {
+      return rows[i].nilai;
+    }
+  }
+  return defaultValue;
 }
 
 /**
@@ -208,8 +265,9 @@ function readAllRowsRaw(sheetName) {
     return [];
   }
 
-  // Pakai getDisplayValues agar semua nilai konsisten bertipe string.
-  var values = sheet.getRange(2, 1, lastRow - 1, cols.length).getDisplayValues();
+  // Baca sebanyak kolom yang tersedia di sheet agar tetap aman saat migrasi.
+  var readCols = Math.min(cols.length, sheet.getMaxColumns());
+  var values = sheet.getRange(2, 1, lastRow - 1, readCols).getDisplayValues();
   var result = [];
   for (var i = 0; i < values.length; i++) {
     var raw = values[i];
@@ -218,7 +276,7 @@ function readAllRowsRaw(sheetName) {
     }
     var obj = {};
     for (var c = 0; c < cols.length; c++) {
-      obj[cols[c]] = raw[c];
+      obj[cols[c]] = c < readCols ? raw[c] : '';
     }
     result.push(obj);
   }
@@ -258,6 +316,8 @@ function dbInsert(sheetName, data, actorId) {
   }
 
   var sheet = getSheetOrThrow(sheetName);
+  ensureSheetColumnCapacity(sheet, cols.length);
+
   var now = nowWibIso();
   var record = {
     id: data.id || Utilities.getUuid(),
@@ -296,6 +356,8 @@ function dbUpdate(sheetName, id, patch, actorId) {
   }
 
   var sheet = getSheetOrThrow(sheetName);
+  ensureSheetColumnCapacity(sheet, cols.length);
+
   var lastRow = sheet.getLastRow();
   if (lastRow <= 1) {
     throw createAppError('NOT_FOUND', 'Data tidak ditemukan.');

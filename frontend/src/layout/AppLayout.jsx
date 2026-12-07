@@ -17,8 +17,6 @@ import { getInitials } from '../lib/format.js';
 
 // Menu yang belum dibuat: ditampilkan redup supaya anggota tahu apa yang akan datang.
 const UPCOMING_MENUS = [
-  { label: 'Surat Masuk & Keluar', icon: Mail },
-  { label: 'Tugas Saya', icon: CheckSquare },
   { label: 'Absensi', icon: Calendar },
   { label: 'Agenda & Notulen', icon: FileText },
   { label: 'Bank Dokumen', icon: FolderOpen },
@@ -43,6 +41,16 @@ export default function AppLayout() {
           <NavLink to="/" end className={navClass}>
             <Home size={16} aria-hidden="true" />
             <span>Beranda</span>
+          </NavLink>
+
+          <NavLink to="/persuratan" className={navClass}>
+            <Mail size={16} aria-hidden="true" />
+            <span>Persuratan</span>
+          </NavLink>
+
+          <NavLink to="/tugas" className={navClass}>
+            <CheckSquare size={16} aria-hidden="true" />
+            <span>Tugas Saya</span>
           </NavLink>
 
           {user?.role === 'admin' && (

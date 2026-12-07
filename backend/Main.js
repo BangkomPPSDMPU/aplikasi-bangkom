@@ -11,11 +11,32 @@
 var ROUTES = {
   'auth.login': { handler: handleLogin, minRole: null },
   'auth.me': { handler: handleAuthMe, minRole: 'anggota' },
+
   'anggota.list': { handler: handleAnggotaList, minRole: 'anggota' },
   'anggota.create': { handler: handleAnggotaCreate, minRole: 'admin' },
   'anggota.update': { handler: handleAnggotaUpdate, minRole: 'admin' },
   'anggota.toggleActive': { handler: handleAnggotaToggleActive, minRole: 'admin' },
-  'anggota.delete': { handler: handleAnggotaDelete, minRole: 'admin' }
+  'anggota.delete': { handler: handleAnggotaDelete, minRole: 'admin' },
+
+  'surat.list': { handler: handleSuratList, minRole: 'anggota' },
+  'surat.detail': { handler: handleSuratDetail, minRole: 'anggota' },
+  'surat.create': { handler: handleSuratCreate, minRole: 'anggota' },
+  'surat.update': { handler: handleSuratUpdate, minRole: 'anggota' },
+  'surat.delete': { handler: handleSuratDelete, minRole: 'anggota' },
+  'surat.toggleTerlaksana': { handler: handleSuratToggleTerlaksana, minRole: 'anggota' },
+  'surat.uploadFile': { handler: handleSuratUploadFile, minRole: 'anggota' },
+  'surat.deleteFile': { handler: handleSuratDeleteFile, minRole: 'anggota' },
+
+  'disposisi.create': { handler: handleDisposisiCreate, minRole: 'anggota' },
+  'disposisi.update': { handler: handleDisposisiUpdate, minRole: 'anggota' },
+  'disposisi.delete': { handler: handleDisposisiDelete, minRole: 'anggota' },
+  'disposisi.updateStatus': { handler: handleDisposisiUpdateStatus, minRole: 'anggota' },
+
+  'tindaklanjut.create': { handler: handleTindakLanjutCreate, minRole: 'anggota' },
+  'tindaklanjut.uploadFile': { handler: handleTindakLanjutUploadFile, minRole: 'anggota' },
+
+  'komentar.create': { handler: handleKomentarCreate, minRole: 'anggota' },
+  'tugas.list': { handler: handleTugasList, minRole: 'anggota' }
 };
 
 function hasRequiredRole(userRole, minRole) {
@@ -45,7 +66,7 @@ function doGet() {
     ok: true,
     data: {
       app: 'Aplikasi Bangkom API',
-      fase: 0,
+      fase: 1,
       status: 'aktif'
     }
   });

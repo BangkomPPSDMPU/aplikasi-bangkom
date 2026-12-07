@@ -5,6 +5,7 @@ dist/
 .playwright-cli/
 .clasp.json
 docs/PROMPT-GEMINI.md
+docs/BAHAN-GEMINI-*.txt
 dari-gemini/
 .env
 .env.local

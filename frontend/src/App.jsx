@@ -7,6 +7,9 @@ import LoginPage from './auth/LoginPage.jsx';
 import AppLayout from './layout/AppLayout.jsx';
 import BerandaPage from './features/beranda/BerandaPage.jsx';
 import AnggotaPage from './features/anggota/AnggotaPage.jsx';
+import SuratPage from './features/surat/SuratPage.jsx';
+import SuratDetailPage from './features/surat/SuratDetailPage.jsx';
+import TugasSayaPage from './features/tugas/TugasSayaPage.jsx';
 
 function AdminRoute({ children }) {
   const { user } = useAuth();
@@ -50,6 +53,9 @@ export default function App() {
     <Routes>
       <Route element={<AppLayout />}>
         <Route path="/" element={<BerandaPage />} />
+        <Route path="/persuratan" element={<SuratPage />} />
+        <Route path="/persuratan/:id" element={<SuratDetailPage />} />
+        <Route path="/tugas" element={<TugasSayaPage />} />
         <Route
           path="/anggota"
           element={

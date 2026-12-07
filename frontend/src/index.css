@@ -708,3 +708,507 @@ h3 {
   display: flex;
   align-items: center;
 }
+
+/* ==========================================================================
+   Fase 1: Persuratan, Disposisi, dan Tugas Saya
+   ========================================================================== */
+
+textarea {
+  font: inherit;
+  caret-color: var(--navy-800);
+}
+
+.form-textarea {
+  width: 100%;
+  padding: var(--sp-2) var(--sp-3);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  resize: vertical;
+  min-height: 76px;
+}
+
+.form-textarea:disabled {
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+}
+
+.form-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-4);
+}
+
+/* Lebar modal khusus untuk formulir dokumen & preview file */
+.modal-box:has(.modal-wide) {
+  max-width: 660px;
+}
+
+.modal-box:has(.modal-preview) {
+  max-width: 920px;
+}
+
+.modal-scroll-body {
+  max-height: 74vh;
+  overflow-y: auto;
+}
+
+/* Tab 5 jenis dokumen */
+.tabs-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+  border-bottom: 1px solid var(--border);
+}
+
+.tab-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-3) var(--sp-4);
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  margin-bottom: -1px;
+  transition: color 120ms ease, border-color 120ms ease;
+}
+
+.tab-btn.active {
+  color: var(--navy-900);
+  border-bottom-color: var(--navy-800);
+}
+
+.tab-count {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.tab-btn.active .tab-count {
+  color: var(--navy-800);
+}
+
+/* Baris saringan daftar Persuratan */
+.filter-bar {
+  padding: var(--sp-3) var(--sp-4);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.filter-select {
+  max-width: 180px; /* nama PIC yang panjang tidak melebarkan baris saringan */
+  padding: var(--sp-2) var(--sp-3);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-size: 13px;
+}
+
+.filter-meta {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+/* Badge status surat, disposisi, dan keterlambatan */
+.badge-belum {
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+}
+
+.badge-didisposisi {
+  background: var(--status-wfo-bg);
+  color: var(--status-wfo-text);
+}
+
+.badge-proses {
+  background: var(--status-cuti-bg);
+  color: var(--status-cuti-text);
+}
+
+.badge-terlaksana {
+  background: var(--status-wfh-bg);
+  color: var(--status-wfh-text);
+}
+
+.badge-terlambat {
+  background: var(--status-sakit-bg);
+  color: var(--status-sakit-text);
+}
+
+.badge-mendekati {
+  background: var(--status-cuti-bg);
+  color: var(--status-cuti-text);
+}
+
+/* Tautan teks di tabel */
+.table-link {
+  color: var(--navy-900);
+  font-weight: 600;
+}
+
+.cell-sub {
+  display: block;
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.cell-meta-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  margin-top: var(--sp-1);
+}
+
+.text-sifat-penting {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--danger);
+}
+
+.text-sifat-biasa {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.deadline-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sp-1);
+  white-space: nowrap;
+}
+
+.file-count-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+/* Header detail & tombol kembali */
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  margin-bottom: var(--sp-2);
+}
+
+.page-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  flex-shrink: 0;
+}
+
+/* Tata letak detail dokumen (2 kolom desktop) */
+.detail-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(300px, 1fr);
+  gap: var(--sp-6);
+  align-items: start;
+}
+
+.detail-col {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-6);
+  min-width: 0;
+}
+
+.meta-list {
+  display: grid;
+  grid-template-columns: 168px minmax(0, 1fr);
+  gap: var(--sp-2) var(--sp-4);
+  margin: 0;
+}
+
+.meta-list dt {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.meta-list dd {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+
+/* Daftar file lampiran */
+.file-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.file-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  padding: var(--sp-3) var(--sp-4);
+  border-bottom: 1px solid var(--border);
+}
+
+.file-row:last-child {
+  border-bottom: none;
+}
+
+.file-info {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  min-width: 0;
+}
+
+.file-name {
+  font-weight: 600;
+  color: var(--text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.file-meta {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.file-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+  flex-shrink: 0;
+}
+
+/* Daftar file terpilih di form */
+.picked-file-list {
+  list-style: none;
+  margin: var(--sp-2) 0 0;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.picked-file-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  padding: var(--sp-2) var(--sp-3);
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+}
+
+.picked-file-item:last-child {
+  border-bottom: none;
+}
+
+/* Preview Drive iframe */
+.preview-frame {
+  width: 100%;
+  height: 70vh;
+  border: 0;
+  display: block;
+  background: var(--bg-subtle);
+}
+
+.preview-notice {
+  padding: var(--sp-2) var(--sp-4);
+  background: var(--bg-subtle);
+  border-bottom: 1px solid var(--border);
+  font-size: 12px;
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+}
+
+/* Item disposisi, tindak lanjut, komentar, dan riwayat */
+.stack-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.stack-row {
+  padding: var(--sp-4);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.stack-row:last-child {
+  border-bottom: none;
+}
+
+.stack-row-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--sp-3);
+}
+
+.stack-row-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  margin-top: var(--sp-1);
+}
+
+/* Pilihan penerima disposisi (checkbox) */
+.checkbox-list {
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  padding: var(--sp-2) var(--sp-3);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-2);
+  max-height: 180px;
+  overflow-y: auto;
+}
+
+.checkbox-item {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+/* Timeline riwayat */
+.timeline-list {
+  list-style: none;
+  margin: 0;
+  padding: var(--sp-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.timeline-item {
+  position: relative;
+  padding-left: var(--sp-4);
+  border-left: 2px solid var(--border);
+}
+
+.timeline-item::before {
+  content: '';
+  position: absolute;
+  left: -5px;
+  top: 6px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--navy-700);
+}
+
+.timeline-text {
+  font-size: 13px;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.timeline-meta {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin: 2px 0 0;
+}
+
+/* Komentar */
+.comment-form {
+  padding: var(--sp-4);
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+/* Kelompok Tugas Saya */
+.tugas-group-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  padding: var(--sp-3) var(--sp-4);
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-subtle);
+}
+
+.tugas-group-title {
+  font-size: 14px;
+  font-weight: 700;
+  margin: 0;
+  color: var(--text-primary);
+}
+
+.tugas-group-danger .tugas-group-title {
+  color: var(--danger);
+}
+
+.tugas-group-warning .tugas-group-title {
+  color: var(--warning-text);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tab-btn:not(.active):hover {
+    color: var(--text-primary);
+  }
+
+  .table-link:hover,
+  .back-link:hover {
+    text-decoration: underline;
+    color: var(--navy-700);
+  }
+}
+
+/* Pemberitahuan tetap terlihat saat halaman digulir */
+.notice-stack {
+  position: sticky;
+  top: var(--sp-3);
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.notice-stack:empty {
+  display: none;
+}
+
+/* Tombol pilih file (components/FileButton.jsx) */
+.file-btn {
+  position: relative;
+}
+
+.file-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.file-btn:has(:focus-visible) {
+  outline: 2px solid var(--navy-700);
+  outline-offset: 2px;
+}

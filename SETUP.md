@@ -1,4 +1,4 @@
-# Panduan Pemasangan Aplikasi Bangkom (Fase 0)
+# Panduan Pemasangan Aplikasi Bangkom
 
 Panduan ini disusun untuk laptop **Windows** yang sudah memiliki **Git** dan **Node.js**. Ikuti langkah secara berurutan dari atas ke bawah.
 
@@ -155,3 +155,114 @@ Di halaman editor Apps Script yang baru terbuka:
    git push
    ```
 4. Cek tab **Actions** di repo GitHub Anda. Setelah centang hijau, buka alamat GitHub Pages Anda.
+
+---
+
+# Pembaruan Fase 1 (Persuratan, Disposisi, Tugas Saya)
+
+Kerjakan sesudah Fase 0 berjalan. `frontend/src/config.js`, `appsscript.json`, dan pengaturan Google Cloud **tidak berubah**. Urutannya penting: backend dulu, baru tampilan.
+
+## Langkah 1: Cek di laptop
+
+Di PowerShell, dari folder utama proyek:
+
+```powershell
+node --test tests/*.test.js
+```
+
+Semua tes harus lulus (`fail 0`).
+
+## Langkah 2: Kirim backend baru
+
+```powershell
+cd backend
+```
+```powershell
+clasp push -f
+```
+```powershell
+clasp open-script
+```
+
+## Langkah 3: Jalankan `setup()` lagi
+
+1. Di editor Apps Script, buka file **Setup.gs**.
+2. Pilih fungsi **setup** di bilah atas, lalu klik **Run**.
+3. Tunggu sampai **Execution log** menampilkan `Setup selesai` dengan `"totalSharedSubfolders":10` dan `"aksesDriveGagal":[]`.
+
+Aman untuk data lama: hanya menambah 3 subfolder Drive (Surat Keputusan, Nota Dinas, Surat Tugas) dan judul kolom baru di sheet `Surat` serta `Disposisi`.
+
+## Langkah 4: Perbarui Web App (URL tetap sama)
+
+1. Klik **Deploy → Manage deployments**.
+2. Klik ikon pensil pada deployment yang sudah ada. Jangan membuat deployment baru.
+3. Pada **Version**, pilih **New version**, isi keterangan `Fase 1`, klik **Deploy**.
+4. Buka URL Web App di tab baru. Harus tampil `"fase":1`.
+
+## Langkah 5: Tayangkan tampilan
+
+Kembali ke folder utama proyek:
+
+```powershell
+cd ..
+```
+```powershell
+git add -A
+```
+```powershell
+git commit -m "Fase 1: persuratan, disposisi, dan Tugas Saya"
+```
+```powershell
+git push
+```
+
+Tunggu tab **Actions** di GitHub centang hijau, lalu buka situsnya dan tekan `Ctrl+Shift+R` sekali.
+
+## Langkah 6: Cara mengetes
+
+#### 1. Menu & 5 Tab Persuratan
+1. Masuk ke aplikasi. Pastikan menu **Persuratan** dan **Tugas Saya** sudah aktif di sidebar.
+2. Buka **Persuratan**. Pastikan ada 5 tab terpisah: **Surat Masuk**, **Surat Keluar**, **SK**, **Nota Dinas**, dan **Surat Tugas**.
+3. Di tab **Surat Masuk**, klik **Catat Surat Masuk**:
+   - Isi nomor surat manual, tanggal surat, tanggal diterima, asal surat, perihal, deadline (coba isi tanggal kemarin untuk menguji tanda Terlambat), dan pilih 1 file PDF atau gambar.
+   - Klik **Simpan Dokumen**. Pastikan dokumen muncul di daftar dengan status **Belum Terlaksana** dan tanda **Terlambat**.
+4. Coba catat satu **Surat Masuk** lagi dengan **nomor surat yang sama** pada tahun yang sama. Pastikan muncul peringatan duplikat (kuning), tetapi dokumen **tetap tersimpan**.
+5. Coba catat satu **SK** atau **Nota Dinas**: pastikan kolom Tanggal Diterima/Dikirim tidak muncul dan Asal/Tujuan boleh dikosongkan.
+
+#### 2. Saringan & Urutan Daftar
+1. Uji kotak pencarian, saringan **Belum Terlaksana**, **Terlambat**, tahun, bulan, sifat, dan PIC.
+2. Ubah urutan ke **Urut: Deadline terdekat** dan pastikan dokumen dengan deadline lebih awal berada di atas.
+
+#### 3. Halaman Detail, File, & Tanda Terlaksana Manual
+1. Klik **Detail** pada salah satu dokumen tanpa disposisi.
+2. Klik **Pratinjau** pada file lampiran. Pastikan muncul pratinjau Drive beserta tombol **Buka di Drive** dan **Unduh**.
+3. Cek Google Drive akun bangkom: pastikan file tersimpan di `Aplikasi Bangkom/<Jenis>/<tahun>/<bulan>/`.
+4. Klik **Tandai Terlaksana** di kanan atas. Pastikan status berubah menjadi **Terlaksana** dan tercatat nama pelaku beserta waktunya. Coba klik **Batalkan Terlaksana**.
+
+#### 4. Disposisi, Hak Akses Selesai, & Laporan Tindak Lanjut
+1. Di halaman detail dokumen, klik **Tambah Disposisi**:
+   - Pastikan kolom **Deadline** otomatis terisi dari deadline dokumen dan tetap bisa diubah.
+   - Pilih 1 anggota lain (misal Anggota B) dan simpan.
+   - Pastikan tombol **Tandai Terlaksana** manual di kanan atas hilang (status dokumen sekarang mengikuti disposisi: **Didisposisi**).
+2. Masih dengan akun Anda (bukan penerima disposisi):
+   - Klik **Mulai Proses** → harus berhasil (status berubah menjadi **Proses** dan dokumen menjadi **Dalam Proses**).
+   - Pastikan tombol **Tandai Selesai** tidak muncul untuk disposisi milik orang lain.
+   - Klik **Tambah Laporan**, tulis uraian dan unggah 1 file lampiran. Cek di Drive bahwa file masuk ke `Aplikasi Bangkom/Tindak Lanjut/<nomor agenda atau nomor surat> [<id singkat>]/`.
+3. Masuk menggunakan akun **Anggota B** (penerima disposisi):
+   - Buka menu **Tugas Saya**. Pastikan disposisi muncul di kelompok yang sesuai (**Terlambat**, **Mendekati Deadline**, atau **Aktif**).
+   - Klik **Selesai** (dari Tugas Saya atau dari detail dokumen) → harus berhasil, dan status dokumen berubah menjadi **Terlaksana**.
+   - Coba klik **Buka Kembali** → harus berhasil kembali ke **Proses**.
+
+#### 5. Komentar, Riwayat, & Hapus (Soft Delete)
+1. Kirim komentar di kolom kanan halaman detail dan pastikan langsung muncul.
+2. Cek panel **Riwayat Aktivitas**: pastikan urutan kejadian (catat, unggah file, disposisi, ubah status, laporan, komentar) tercatat lengkap.
+3. Uji hak hapus:
+   - Login sebagai anggota lain (bukan pencatat dokumen dan bukan admin) → tombol **Hapus** dokumen tidak muncul.
+   - Login sebagai pencatat dokumen atau admin → klik **Hapus** dokumen, konfirmasi di dialog.
+   - Pastikan dokumen hilang dari daftar dan file lampirannya berpindah ke folder `Aplikasi Bangkom/Arsip` di Drive.
+
+### 6. Hal yang diperbaiki saat review
+1. Unggah file dengan nama sangat panjang (lebih dari 80 karakter) dan satu file Word atau Excel: keduanya harus berhasil.
+2. Di halaman detail, gulir ke bawah lalu ubah status disposisi: halaman tidak boleh kosong atau loncat ke atas, dan pemberitahuan tetap terlihat.
+3. Pada sebuah laporan tindak lanjut, klik **Tambah File** (dipakai juga kalau unggahan laporan sebelumnya gagal).
+4. Tekan `Tab` sampai tombol **Unggah File** bergaris biru, lalu tekan `Enter`: jendela pilih file harus muncul.

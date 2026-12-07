@@ -1,7 +1,8 @@
 /**
- * Fungsi setup() untuk inisialisasi awal Aplikasi Bangkom.
+ * Fungsi setup() untuk inisialisasi awal & pembaruan struktur Aplikasi Bangkom.
  * Aman dijalankan berulang kali (idempotent): tidak membuat folder,
- * spreadsheet, sheet, atau admin ganda.
+ * spreadsheet, sheet, atau admin ganda, serta menambahkan judul kolom baru
+ * tanpa mengubah data lama.
  *
  * Prasyarat Script Properties sebelum menjalankan setup():
  * - GOOGLE_CLIENT_ID
@@ -15,8 +16,6 @@ var DEFAULT_PENGATURAN = [
   { kunci: 'sisa_cuti_maks', nilai: '6' },
   { kunci: 'cuti_bersama_potong_saldo', nilai: 'false' },
   { kunci: 'saldo_cuti_tahunan_default', nilai: '12' },
-  { kunci: 'format_no_agenda_masuk', nilai: 'SM-{YYYY}-{NNN}' },
-  { kunci: 'format_no_agenda_keluar', nilai: 'SK-{YYYY}-{NNN}' },
   { kunci: 'max_upload_mb', nilai: '20' }
 ];
 
@@ -57,6 +56,11 @@ function getOrCreateDatabaseSpreadsheet(rootFolder) {
   return ss;
 }
 
+/**
+ * Memastikan seluruh sheet dan judul kolomnya tersedia.
+ * Jika ada kolom baru di akhir skema, hanya judul kolom yang kosong yang ditulis
+ * dan diformat teks biasa (@); data lama di baris 2 ke bawah tidak disentuh.
+ */
 function ensureAllSheets(ss) {
   var sheetNames = Object.keys(DB_SCHEMAS);
 
@@ -69,16 +73,30 @@ function ensureAllSheets(ss) {
       sheet = ss.insertSheet(name);
     }
 
-    // Format seluruh kolom yang dipakai sebagai teks biasa (@).
-    sheet.getRange(1, 1, sheet.getMaxRows(), headers.length).setNumberFormat('@');
+    if (sheet.getMaxColumns() < headers.length) {
+      sheet.insertColumnsAfter(sheet.getMaxColumns(), headers.length - sheet.getMaxColumns());
+    }
 
-    // Tulis header hanya jika baris pertama masih kosong.
-    var firstCell = sheet.getRange(1, 1).getDisplayValue();
+    var existingHeaders = sheet.getRange(1, 1, 1, headers.length).getDisplayValues()[0];
+    var firstCell = existingHeaders[0];
+
     if (!firstCell) {
+      // Sheet baru: format seluruh kolom sebagai teks biasa dan tulis semua header.
+      sheet.getRange(1, 1, sheet.getMaxRows(), headers.length).setNumberFormat('@');
       var headerRange = sheet.getRange(1, 1, 1, headers.length);
       headerRange.setValues([headers]);
       headerRange.setFontWeight('bold');
       sheet.setFrozenRows(1);
+    } else {
+      // Sheet sudah ada: tambahkan hanya judul kolom baru yang masih kosong.
+      for (var c = 0; c < headers.length; c++) {
+        if (!existingHeaders[c]) {
+          sheet.getRange(1, c + 1, sheet.getMaxRows(), 1).setNumberFormat('@');
+          var cell = sheet.getRange(1, c + 1);
+          cell.setValue(headers[c]);
+          cell.setFontWeight('bold');
+        }
+      }
     }
   }
 
@@ -136,7 +154,7 @@ function ensureInitialAdmin() {
   return { created: true, email: adminEmail };
 }
 
-// Dijalankan tiap setup() supaya akses Drive yang dulu gagal bisa diulang.
+// Dijalankan tiap setup() supaya akses Drive yang dulu gagal atau subfolder baru ikut dibagikan.
 function syncAllMemberAccess() {
   var warnings = [];
   dbList('Users').forEach(function (user) {
@@ -152,7 +170,7 @@ function syncAllMemberAccess() {
 }
 
 /**
- * Jalankan fungsi ini dari editor Apps Script untuk menyiapkan seluruh fondasi.
+ * Jalankan fungsi ini dari editor Apps Script untuk menyiapkan atau memperbarui fondasi.
  */
 function setup() {
   if (!getProp('GOOGLE_CLIENT_ID')) {
@@ -178,6 +196,7 @@ function setup() {
     rootFolderId: driveInfo.rootFolderId,
     spreadsheetId: ss.getId(),
     totalSheets: Object.keys(DB_SCHEMAS).length,
+    totalSharedSubfolders: driveInfo.subfolders.length,
     adminCreated: adminResult.created,
     aksesDriveGagal: syncAllMemberAccess()
   };
